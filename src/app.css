@@ -1,0 +1,170 @@
+:root {
+  --bg: #151617;
+  --stage: #0e0f10;
+  --panel: #1c1e20;
+  --panel-2: #25282b;
+  --panel-3: #2f3337;
+  --border: #30343a;
+  --text: #e9e6df;
+  --muted: #9b9890;
+  --faint: #6d6b65;
+  --accent: #f2a83b;
+  --accent-hover: #ffbb55;
+  --accent-ink: #1b1204;
+  --danger: #e7604c;
+  --ok: #67c184;
+  --shade: rgba(5, 6, 7, 0.64);
+  --radius: 10px;
+  --radius-s: 6px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #ecebe6;
+  --stage: #d9d7d0;
+  --panel: #f8f7f4;
+  --panel-2: #eeece7;
+  --panel-3: #e2dfd8;
+  --border: #d3d0c8;
+  --text: #201f1c;
+  --muted: #6b6963;
+  --faint: #9d9a92;
+  --accent: #e8951c;
+  --accent-hover: #f5a533;
+  --accent-ink: #1b1204;
+  --shade: rgba(40, 38, 34, 0.55);
+  --shadow: 0 10px 30px rgba(60, 50, 30, 0.18);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border-radius: var(--radius-s);
+  padding: 6px 10px;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+button:hover {
+  background: var(--panel-3);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+input[type='text'],
+input[type='number'] {
+  background: var(--stage);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: 5px 8px;
+  min-width: 0;
+  user-select: text;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button {
+  opacity: 0.4;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.chip:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.chip.on {
+  background: var(--panel-3);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.chip.on.accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+.kbd {
+  display: inline-block;
+  font: 11px ui-monospace, Consolas, monospace;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--stage);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.muted {
+  color: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--panel-3);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
