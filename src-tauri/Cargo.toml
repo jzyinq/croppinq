@@ -1,12 +1,12 @@
 [package]
-name = "cropper"
+name = "croppinq"
 version = "0.1.0"
 description = "Fast local photo cropper"
-authors = ["zywer"]
+authors = ["Inq"]
 edition = "2024"
 
 [lib]
-name = "cropper_lib"
+name = "croppinq_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

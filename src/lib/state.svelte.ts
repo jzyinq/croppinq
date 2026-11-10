@@ -3,7 +3,7 @@ import { makeCrop, sizeFracOf, clampCrop } from './geometry';
 import { ratioToken, ratioValue } from './ratios';
 import type { Crop, Grid, Item, Settings, Toast } from './types';
 
-const SETTINGS_KEY = 'cropper.settings.v1';
+const SETTINGS_KEY = 'croppinq.settings.v1';
 
 const DEFAULTS: Settings = {
   output: { mode: 'beside', folder: null, suffixBeside: '_{ratio}', suffixFolder: '', overwrite: false },

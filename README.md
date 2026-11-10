@@ -1,4 +1,4 @@
-# Cropper
+# croppInq
 
 Fast, local photo cropping. Drop in JPEGs or PNGs, pick an aspect ratio, drag the frame, see exactly what the saved file will look like, save — or queue a batch and save them all at once. Nothing leaves your machine.
 

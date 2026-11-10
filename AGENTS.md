@@ -1,4 +1,4 @@
-# AGENTS.md — Cropper
+# AGENTS.md — croppInq
 
 Guide for AI agents (and humans) working on this repo. Read this before touching code.
 
@@ -71,7 +71,8 @@ cropper/
 - Images are never passed through IPC as pixel data — only paths and crop rects. The webview gets pixels via `preview://`.
 - Styling: CSS custom properties from `app.css`; component-scoped `<style>` blocks; no CSS framework. Accent colour is the amber `--accent`; neutral greys are untinted on purpose so they don't bias how photos look.
 - Keyboard shortcuts are registered in one place: `onKey` in `+page.svelte`. Add new ones there and to the help popover in `TopBar.svelte`.
-- Settings persist to `localStorage` under `cropper.settings.v1`; bump the key if the shape changes incompatibly.
+- Settings persist to `localStorage` under `croppinq.settings.v1`; bump the key if the shape changes incompatibly.
+- Naming: the display name is **croppInq** (window title, productName, top-bar wordmark, docs). Code, package, crate and file names use lowercase `croppinq`. The app ID is `com.inq.croppinq` (author: Inq). The repo folder is still `cropper/`.
 
 ## Commands
 

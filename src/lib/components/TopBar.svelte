@@ -11,7 +11,7 @@
       <path d="M7 2v15h15" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       <path d="M17 22V7H2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <span>Cropper</span>
+    <span class="wordmark"><span class="stem">cropp</span><span class="inq">Inq</span></span>
   </div>
 
   <div class="spacer"></div>
@@ -59,6 +59,17 @@
     font-weight: 700;
     font-size: 15px;
     letter-spacing: 0.01em;
+  }
+  .wordmark {
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .wordmark .stem {
+    font-weight: 500;
+  }
+  .wordmark .inq {
+    font-weight: 800;
+    color: var(--accent);
   }
   .spacer {
     flex: 1;

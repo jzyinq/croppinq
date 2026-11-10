@@ -323,7 +323,7 @@ mod tests {
     use super::*;
 
     fn roundtrip(src: &str) -> (JpegInfo, JpegInfo, Vec<u8>) {
-        let dir = std::env::temp_dir().join("cropper-test");
+        let dir = std::env::temp_dir().join("croppinq-test");
         let _ = fs::remove_dir_all(&dir);
         let info = probe(src).expect("probe");
         let crop = Crop { x: 7, y: 5, w: info.width / 2 + 3, h: info.height / 2 + 1 };
