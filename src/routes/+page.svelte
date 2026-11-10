@@ -230,7 +230,8 @@
     height: 100vh;
     display: grid;
     grid-template-rows: 50px 1fr auto;
-    grid-template-columns: 1fr;
+    /* minmax(0, …) so wide content (a long filmstrip) scrolls instead of widening the page */
+    grid-template-columns: minmax(0, 1fr);
   }
   .top {
     grid-row: 1;
@@ -247,6 +248,7 @@
   .bottom {
     grid-row: 3;
     height: 100px;
+    min-width: 0;
   }
   .empty {
     flex: 1;
