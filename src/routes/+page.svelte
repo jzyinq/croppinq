@@ -282,8 +282,11 @@
     margin-bottom: 12px;
   }
   .headline {
-    font-size: 24px;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
   .sub {
     font-size: 14px;

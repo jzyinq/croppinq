@@ -30,6 +30,7 @@ cropper/
 │           ├── Panel.svelte     # right side: file info, size inputs, outcome preview, ratios, size, guides, output
 │           ├── Filmstrip.svelte # bottom queue with thumbnails + crop rect overlay
 │           ├── TopBar.svelte    # brand, Add / Paste / theme / shortcuts help
+│           ├── Wordmark.svelte  # Inq wordmark: stem + speech-bubble capsule
 │           └── Toasts.svelte
 ├── src-tauri/                 # Rust backend
 │   ├── src/
@@ -70,6 +71,7 @@ cropper/
 - Rust commands that do I/O or decoding run inside `tauri::async_runtime::spawn_blocking`.
 - Images are never passed through IPC as pixel data — only paths and crop rects. The webview gets pixels via `preview://`.
 - Styling: CSS custom properties from `app.css`; component-scoped `<style>` blocks; no CSS framework. Accent colour is the amber `--accent`; neutral greys are untinted on purpose so they don't bias how photos look.
+- Brand follows the Inq design system: the top bar shows `Wordmark.svelte` (stem in Roboto Slab 800 + the Inq speech-bubble capsule, `--capsule` / `--capsule-letters`, which swap with the theme). Don't edit the capsule SVG paths. Fonts are bundled via `@fontsource` packages imported in `+layout.svelte` (`--font-display` Roboto Slab, `--font-ui` Geist Sans, `--font-mono` Geist Mono); the app must never fetch fonts from the web.
 - Keyboard shortcuts are registered in one place: `onKey` in `+page.svelte`. Add new ones there and to the help popover in `TopBar.svelte`.
 - Settings persist to `localStorage` under `croppinq.settings.v1`; bump the key if the shape changes incompatibly.
 - Naming: the display name is **croppInq** (window title, productName, top-bar wordmark, docs). Code, package, crate and file names use lowercase `croppinq`. The app ID is `com.inq.croppinq` (author: Inq). The repo folder is still `cropper/`.

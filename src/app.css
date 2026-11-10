@@ -17,6 +17,12 @@
   --radius: 10px;
   --radius-s: 6px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  /* Inq capsule: cream on dark grounds, ink on light ones. For the mark only, never for UI. */
+  --capsule: #f3ecdd;
+  --capsule-letters: #24252d;
+  --font-display: 'Roboto Slab', Georgia, 'Segoe UI', serif;
+  --font-ui: 'Geist Sans', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color-scheme: dark;
 }
 
@@ -35,6 +41,8 @@
   --accent-ink: #1b1204;
   --shade: rgba(40, 38, 34, 0.55);
   --shadow: 0 10px 30px rgba(60, 50, 30, 0.18);
+  --capsule: #24252d;
+  --capsule-letters: #f3ecdd;
   color-scheme: light;
 }
 
@@ -48,7 +56,7 @@ body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-ui);
   font-size: 13.5px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -138,7 +146,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 .kbd {
   display: inline-block;
-  font: 11px ui-monospace, Consolas, monospace;
+  font: 11px/14px var(--font-mono);
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--stage);
@@ -151,7 +159,7 @@ input[type='number']::-webkit-inner-spin-button {
   color: var(--muted);
 }
 .mono {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
