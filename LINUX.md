@@ -1,0 +1,108 @@
+# Building and testing croppInq on Linux
+
+croppInq is developed on Windows, but nothing in the code is tied to it: Tauri, the Svelte UI and the
+image pipeline are cross-platform. This page is the checklist for building it on a Linux machine and
+checking it by hand, before we automate Linux builds in GitHub Actions.
+
+On Linux the app renders in **WebKitGTK** instead of WebView2, so the UI needs a once-over even where
+the code is identical.
+
+## 1. System packages
+
+Tauri 2 needs WebKitGTK 4.1 and a few build libraries.
+
+**Debian / Ubuntu (22.04+)**
+
+```bash
+sudo apt update
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+```
+
+**Fedora**
+
+```bash
+sudo dnf check-update
+sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file libappindicator-gtk3-devel librsvg2-devel libxdo-devel
+sudo dnf group install "c-development"
+```
+
+**Arch**
+
+```bash
+sudo pacman -Syu
+sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module libappindicator-gtk3 librsvg xdotool
+```
+
+Other distros: see Tauri's prerequisites page, <https://v2.tauri.app/start/prerequisites/#linux>.
+
+## 2. Rust and Node
+
+- **Rust**: stable via rustup (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`).
+  The crate uses edition 2024, so Rust 1.85 or newer.
+- **Node**: 22 LTS or newer (Windows dev machine uses Node 24), with npm.
+
+## 3. Build and run
+
+```bash
+git clone https://github.com/jzyinq/croppinq.git
+cd croppinq
+npm ci
+
+npm run check                     # svelte-check
+npm test                          # Vitest (crop geometry, ratios)
+npm run build                     # frontend, needed once before cargo test
+(cd src-tauri && cargo test)      # Rust tests (JPEG quality, PNG, output paths incl. non-ASCII names)
+npm run tauri dev                 # run the app with hot reload
+npm run tauri build               # release bundles
+```
+
+`cargo test` needs the frontend built once (`npm run build`), because Tauri embeds `build/` at compile
+time. `npm run tauri dev` / `build` do that for you.
+
+`npm run tauri build` puts the bundles in `src-tauri/target/release/bundle/`:
+
+| Folder | What | Install / run |
+|---|---|---|
+| `deb/` | Debian/Ubuntu package | `sudo apt install ./croppInq_*.deb` |
+| `rpm/` | Fedora/openSUSE package | `sudo dnf install ./croppInq-*.rpm` |
+| `appimage/` | Portable single file | `chmod +x croppInq_*.AppImage && ./croppInq_*.AppImage` |
+
+Building only one format: `npm run tauri build -- --bundles deb` (or `rpm`, `appimage`).
+AppImage builds download `linuxdeploy` on first run, so they need network access.
+
+## 4. Manual test checklist
+
+Use a mix of files: a large JPEG (e.g. a 3440×1440 screenshot), a phone photo with EXIF rotation, a PNG,
+and a file whose path has spaces and non-ASCII characters (e.g. `~/Obrazy/zrzut ekranu ż.jpg`).
+
+- [ ] App window opens, fonts and dark/light theme look right
+- [ ] **Add** button opens the file dialog and loads images
+- [ ] Drag & drop from the file manager (Nautilus / Dolphin) loads images
+- [ ] Main image and filmstrip thumbnails display (they go through the custom `preview://` protocol;
+      a blank image here means `src-tauri/src/protocol.rs` doesn't decode Linux paths correctly)
+- [ ] Path with spaces / non-ASCII characters displays and saves
+- [ ] EXIF-rotated photo shows the right way up, and the crop lands where the frame was
+- [ ] Crop frame: move, resize handles, arrow-key nudge, ratio presets, portrait flip
+- [ ] Save next to original → file appears as `name_16x9.jpg`, opens fine, never overwrites the source
+- [ ] Save into a chosen folder works
+- [ ] Saved JPEG keeps EXIF and looks like the source quality (compare file sizes)
+- [ ] **Show in folder** / **Open folder** in the toast opens the file manager
+- [ ] Keyboard shortcuts: Ctrl+O (add), Ctrl+V (paste), Enter / Ctrl+Enter (save / save all),
+      PageUp / PageDown (previous / next image)
+- [ ] HiDPI / fractional scaling: frame handles line up with the pointer
+- [ ] Wayland and X11 sessions both behave (if available: `GDK_BACKEND=x11 ./croppInq…` forces X11)
+
+## Known gaps on Linux
+
+- **Pasting files copied in the file manager doesn't work yet.** On Windows, `clipboard_paths`
+  (`src-tauri/src/lib.rs`) reads Explorer's file list. On Linux it returns nothing, and the fallback
+  only accepts pasted plain paths. File managers put `file:///home/...` URIs on the clipboard
+  (`text/uri-list`), which `pathsFromText` in `src/routes/+page.svelte` doesn't convert yet.
+  Workaround: drag & drop, or paste plain paths. Fix: read `text/uri-list` on Linux and turn
+  `file://` URIs into paths.
+- If the window is blank or flickers on some NVIDIA / Wayland setups, try
+  `WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri dev`. That's a WebKitGTK issue, not croppInq's.
+
+Report anything that fails with the distro, desktop (GNOME/KDE…), Wayland or X11, and the
+terminal output of `npm run tauri dev`.

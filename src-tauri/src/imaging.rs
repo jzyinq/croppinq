@@ -322,9 +322,27 @@ fn same_file(a: &Path, b: &Path) -> bool {
 mod tests {
     use super::*;
 
-    fn roundtrip(src: &str) -> (JpegInfo, JpegInfo, Vec<u8>) {
-        let dir = std::env::temp_dir().join("croppinq-test");
+    const STEAM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/steam_q90_420.jpg");
+
+    /// Fresh, empty temp dir per test: tests run in parallel, so they must not share one.
+    fn tmp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("croppinq-test-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn spec(mode: &str, folder: Option<&Path>, suffix: &str, overwrite: bool) -> OutputSpec {
+        OutputSpec {
+            mode: mode.into(),
+            folder: folder.map(|f| f.to_string_lossy().into_owned()),
+            suffix: suffix.into(),
+            overwrite,
+        }
+    }
+
+    fn roundtrip(src: &str, name: &str) -> (JpegInfo, JpegInfo, Vec<u8>) {
+        let dir = tmp(name);
         let info = probe(src).expect("probe");
         let crop = Crop { x: 7, y: 5, w: info.width / 2 + 3, h: info.height / 2 + 1 };
         let res = save_crop(&SaveRequest {
@@ -349,11 +367,9 @@ mod tests {
 
     #[test]
     fn steam_jpeg_keeps_quant_and_subsampling() {
-        let src = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/steam_q90_420.jpg");
-        if !Path::new(src).exists() {
-            return;
-        }
-        let (a, b, _) = roundtrip(src);
+        // The fixture is committed, so a missing file is a failure, not a skip.
+        assert!(Path::new(STEAM).exists(), "missing fixture {STEAM}");
+        let (a, b, _) = roundtrip(STEAM, "steam");
         assert_eq!(a.luma_table, b.luma_table, "luma quant table must match source");
         assert_eq!(a.chroma_table, b.chroma_table, "chroma quant table must match source");
         assert_eq!(a.subsampling, b.subsampling);
@@ -361,13 +377,14 @@ mod tests {
         assert_eq!(a.quality, b.quality);
     }
 
+    /// Needs a local Ultra HDR screenshot that isn't in the repo (too big / personal), so it is
+    /// skipped by default. Run with `cargo test -- --ignored` on the Windows dev machine.
     #[test]
+    #[ignore = "needs a local Ultra HDR screenshot"]
     fn nvidia_ultrahdr_keeps_icc_444() {
         let src = r"H:\GameDVR\S.T.A.L.K.E.R. 2  Heart of Chornobyl\S.T.A.L.K.E.R. 2  Heart of Chornobyl Screenshot 2026.10.10 - 21.40.02.19.jpg";
-        if !Path::new(src).exists() {
-            return;
-        }
-        let (a, b, out) = roundtrip(src);
+        assert!(Path::new(src).exists(), "sample not found: {src}");
+        let (a, b, out) = roundtrip(src, "hdr");
         assert!(a.mpf, "source should be an MPF/Ultra HDR file");
         assert_eq!(a.subsampling, "4:4:4");
         assert_eq!(b.subsampling, "4:4:4");
@@ -375,5 +392,124 @@ mod tests {
         use img_parts::ImageICC;
         let j = img_parts::jpeg::Jpeg::from_bytes(out.into()).unwrap();
         assert!(j.icc_profile().is_some(), "ICC profile must be carried over");
+    }
+
+    // ---- output path resolution ----
+
+    #[test]
+    fn beside_mode_adds_suffix_next_to_source() {
+        let dir = tmp("beside");
+        let src = dir.join("shot.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        let out = resolve_output(&src, &spec("beside", None, "_16x9", false)).unwrap();
+        assert_eq!(out, dir.join("shot_16x9.jpg"));
+    }
+
+    #[test]
+    fn existing_output_gets_numbered_unless_overwrite() {
+        let dir = tmp("numbered");
+        let src = dir.join("shot.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        fs::write(dir.join("shot_c.jpg"), b"x").unwrap();
+        fs::write(dir.join("shot_c (1).jpg"), b"x").unwrap();
+
+        let s = spec("beside", None, "_c", false);
+        assert_eq!(resolve_output(&src, &s).unwrap(), dir.join("shot_c (2).jpg"));
+
+        let s = spec("beside", None, "_c", true);
+        assert_eq!(resolve_output(&src, &s).unwrap(), dir.join("shot_c.jpg"));
+    }
+
+    #[test]
+    fn never_overwrites_the_source() {
+        let dir = tmp("nosrc");
+        let src = dir.join("shot.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        // empty suffix next to the original = the source itself, even with overwrite on
+        assert!(resolve_output(&src, &spec("beside", None, "", true)).is_err());
+        assert!(resolve_output(&src, &spec("folder", Some(&dir), "", true)).is_err());
+    }
+
+    #[test]
+    fn folder_mode_keeps_filename_and_needs_a_folder() {
+        let dir = tmp("folder");
+        let src = dir.join("shot.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        let outdir = dir.join("out");
+        assert_eq!(resolve_output(&src, &spec("folder", Some(&outdir), "", false)).unwrap(), outdir.join("shot.jpg"));
+        assert!(resolve_output(&src, &spec("folder", None, "", false)).is_err());
+        assert!(resolve_output(&src, &spec("folder", Some(Path::new("  ")), "", false)).is_err());
+    }
+
+    // ---- save_crop ----
+
+    #[test]
+    fn png_crop_is_pixel_exact() {
+        let dir = tmp("png");
+        let src = dir.join("grad.png");
+        let img = image::RgbaImage::from_fn(64, 48, |x, y| image::Rgba([(x * 4) as u8, (y * 5) as u8, (x ^ y) as u8, 255]));
+        img.save(&src).unwrap();
+
+        let crop = Crop { x: 10, y: 7, w: 33, h: 20 };
+        let res = save_crop(&SaveRequest {
+            path: src.to_string_lossy().into(),
+            crop,
+            output: spec("beside", None, "_t", false),
+        })
+        .unwrap();
+        assert_eq!(Path::new(&res.out_path), dir.join("grad_t.png"));
+
+        let out = image::open(&res.out_path).unwrap().to_rgba8();
+        let expected = image::imageops::crop_imm(&img, crop.x, crop.y, crop.w, crop.h).to_image();
+        assert_eq!(out.dimensions(), (33, 20));
+        assert!(out == expected, "PNG crop must be lossless");
+    }
+
+    #[test]
+    fn crop_outside_image_is_rejected_and_writes_nothing() {
+        let dir = tmp("oob");
+        let src = dir.join("shot.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        let info = probe(&src.to_string_lossy()).unwrap();
+        for crop in [
+            Crop { x: 0, y: 0, w: 0, h: 10 },
+            Crop { x: 1, y: 0, w: info.width, h: 10 },
+            Crop { x: 0, y: info.height - 5, w: 10, h: 10 },
+        ] {
+            let req = SaveRequest { path: src.to_string_lossy().into(), crop, output: spec("beside", None, "_x", false) };
+            assert!(save_crop(&req).is_err(), "{crop:?} should be rejected");
+        }
+        assert!(!dir.join("shot_x.jpg").exists());
+    }
+
+    #[test]
+    fn paths_with_spaces_and_non_ascii_work() {
+        let dir = tmp("unicode").join("zrzuty ekranu ż");
+        fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("Zrzut ekranu 2026 – ąę.jpg");
+        fs::copy(STEAM, &src).unwrap();
+        let res = save_crop(&SaveRequest {
+            path: src.to_string_lossy().into(),
+            crop: Crop { x: 0, y: 0, w: 32, h: 32 },
+            output: spec("beside", None, "_1x1", false),
+        })
+        .unwrap();
+        assert_eq!(Path::new(&res.out_path), dir.join("Zrzut ekranu 2026 – ąę_1x1.jpg"));
+        assert!(Path::new(&res.out_path).exists());
+    }
+
+    #[test]
+    fn probe_reports_size_and_rejects_non_images() {
+        let info = probe(STEAM).unwrap();
+        assert_eq!(info.format, "jpeg");
+        assert!(info.width > 0 && info.height > 0);
+        assert!(info.jpeg.is_some());
+
+        let dir = tmp("probe");
+        let txt = dir.join("notes.jpg");
+        fs::write(&txt, b"definitely not a jpeg").unwrap();
+        assert!(probe(&txt.to_string_lossy()).is_err());
+        assert!(probe(&dir.join("missing.jpg").to_string_lossy()).is_err());
+        assert!(jpeg_meta::sniff(b"not a jpeg").is_none());
     }
 }

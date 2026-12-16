@@ -83,9 +83,14 @@ npm install                 # once
 npm run tauri dev           # native app with hot reload (starts vite on :1420 first)
 npm run dev                 # UI only in a browser (fallback mode)
 npm run check               # svelte-check (type errors)
-cd src-tauri && cargo test  # Rust unit tests (JPEG round-trip)
+npm test                    # Vitest unit tests for pure TS (src/lib/*.test.ts: geometry, ratios)
+cd src-tauri && cargo test  # Rust unit tests (JPEG round-trip, PNG, output paths); -- --ignored adds the local Ultra HDR sample
 npm run tauri build         # release bundle → src-tauri/target/release/bundle/
 ```
+
+`cargo test` needs `build/` to exist (Tauri embeds it at compile time): run `npm run build` once first.
+
+CI: `.github/workflows/windows.yml` runs `npm run check`, `npm test`, `cargo test --locked` and builds the MSI + NSIS installers on `windows-latest` for pushes to main, PRs and manual runs (installers → run artifacts); a `v*` tag also creates a draft GitHub Release. Keep `Cargo.lock` and `package-lock.json` committed — CI uses `--locked` / `npm ci`. Linux build/test steps are in [`LINUX.md`](LINUX.md); no Linux CI yet.
 
 `npm run tauri dev` binds vite to 127.0.0.1:1420 with `strictPort`; a second dev server on that port will fail. Windows shows a firewall prompt for Node on first run — it's the dev server, not the app; cancelling is fine.
 

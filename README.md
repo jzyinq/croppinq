@@ -35,8 +35,18 @@ npm run tauri build
 ## Tests
 
 ```bash
-cd src-tauri && cargo test
+npm test                     # Vitest: crop geometry + ratio parsing (src/lib/*.test.ts)
+npm run build                # once: Tauri embeds the built frontend at compile time
+cd src-tauri && cargo test   # Rust: JPEG quality matching, PNG, output paths
 ```
+
+One Rust test needs a local Ultra HDR screenshot and is skipped by default; run it with `cargo test -- --ignored`.
+
+GitHub Actions builds the Windows installers on every push to `main` (see `.github/workflows/windows.yml`); pushing a `v*` tag creates a draft release.
+
+## Linux
+
+Not built by CI yet. See [LINUX.md](LINUX.md) for build steps and a manual test checklist.
 
 ## Known limitations (v0.1)
 
