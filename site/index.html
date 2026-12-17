@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>croppInq — fast, local photo cropping</title>
+  <meta name="description" content="Desktop app for fast, pixel-exact photo cropping. Pick a ratio, drag the frame, save at the source's own JPEG quality. Nothing leaves your machine.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/roboto-slab-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <meta property="og:title" content="croppInq">
+  <meta property="og:description" content="Fast, local photo cropping for Windows and Linux.">
+  <meta property="og:url" content="https://cropp.inq.pm/">
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="croppInq">
+      <span class="stem" aria-hidden="true">cropp</span><svg class="capsule" viewBox="-4 -4 314 206" aria-hidden="true">
+        <path class="cap" d="M95 0H211A95 95 0 0 1 256.36 178.47L233.5 195.5L222 190H95A95 95 0 1 1 95 0Z"/>
+        <g class="let">
+          <path d="M85.71 140H41V126.5L52 124.29V51.79L41 49.57V36H85.71V49.57L74.79 51.79V124.29L85.71 126.5Z"/>
+          <path d="M132.29 140H92.43V126.5L102 124.29V78.5L91.07 76.29V62.71H123.43L124.36 73.64Q128.21 67.79 133.86 64.54Q139.5 61.29 146.71 61.29Q157.86 61.29 164.29 68.64Q170.71 76 170.71 91.86V124.29L180.21 126.5V140H139.57V126.5L147.79 124.29V91.86Q147.79 84.86 144.96 81.89Q142.14 78.93 136.79 78.93Q132.79 78.93 129.82 80.54Q126.86 82.14 124.86 85.14V124.29L132.29 126.5Z"/>
+          <path d="M256.36 178.47L233.5 195.5L233.5 132.86Q230.14 137.21 225.68 139.36Q221.21 141.5 215.14 141.5Q205.86 141.5 199.21 136.75Q192.57 132 189.07 123.36Q185.57 114.71 185.57 103.29V101.79Q185.57 89.64 189.07 80.54Q192.57 71.43 199.18 66.36Q205.79 61.29 215 61.29Q221.86 61.29 226.61 64.18Q231.36 67.07 234.79 72.21L236.57 62.71H256.36V178.47ZM222 124.07Q225.71 124.07 228.68 122.64Q231.64 121.21 233.5 118.29V85.29Q231.64 82.14 228.75 80.46Q225.86 78.79 222.14 78.79Q217.21 78.79 214.18 81.68Q211.14 84.57 209.79 89.71Q208.43 94.86 208.43 101.79V103.29Q208.43 113 211.46 118.54Q214.5 124.07 222 124.07Z"/>
+        </g>
+      </svg>
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/jzyinq/croppinq">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="pitch">
+        <h1>Crop photos fast.<br>Keep every pixel honest.</h1>
+        <p class="lead">Drop in JPEGs or PNGs, pick an aspect ratio, drag the frame, and see exactly what the saved file will look like. Queue a batch and save them all at once. Nothing leaves your machine.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/jzyinq/croppinq/releases/latest">Download</a>
+          <a class="btn" href="https://github.com/jzyinq/croppinq">Source code</a>
+        </div>
+        <p class="small">Windows and Linux · Free and open source (MIT)</p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="photo">
+          <div class="frame">
+            <i class="g v1"></i><i class="g v2"></i><i class="g h1"></i><i class="g h2"></i>
+            <b class="hd tl"></b><b class="hd tr"></b><b class="hd bl"></b><b class="hd br"></b>
+            <span class="tag">16:9 · 2560×1440</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>What it does</h2>
+      <div class="grid">
+        <article>
+          <h3>Any ratio you need</h3>
+          <p>1:1 to 2.39:1, paper sizes, social presets, or a custom <code>21:9</code> or <code>2560x1440</code>. Flip between landscape and portrait.</p>
+        </article>
+        <article>
+          <h3>Quality matches the source</h3>
+          <p>JPEGs are saved with the original file's own quantization tables, chroma subsampling and progressive mode. EXIF and ICC profiles carry over. PNG stays lossless.</p>
+        </article>
+        <article>
+          <h3>Pixel-exact crops</h3>
+          <p>No resampling. Crop coordinates are whole source pixels, and the live preview shows the exact output.</p>
+        </article>
+        <article>
+          <h3>Batch it</h3>
+          <p>Drag and drop, paste copied files or a screenshot from the clipboard. Apply one crop to all, then save all.</p>
+        </article>
+        <article>
+          <h3>Precise framing</h3>
+          <p>Eight ratio-locked handles, click-to-jump, arrow-key nudging, size presets, plus thirds, golden ratio and diagonal guides.</p>
+        </article>
+        <article>
+          <h3>Saves where you want</h3>
+          <p>Next to the original (<code>name_16x9.jpg</code>) or into a fixed folder keeping the file name.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" class="install">
+      <h2>Install</h2>
+      <div class="grid two">
+        <article>
+          <h3>Windows</h3>
+          <p>MSI or setup installer from the <a href="https://github.com/jzyinq/croppinq/releases/latest">latest release</a>.</p>
+        </article>
+        <article>
+          <h3>Linux</h3>
+          <p>.deb, .rpm and AppImage from the <a href="https://github.com/jzyinq/croppinq/releases/latest">latest release</a>. On Arch, build from a clone:</p>
+          <pre><code>cd packaging/arch/croppinq-git &amp;&amp; makepkg -si</code></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>croppInq is part of <a href="https://inq.pm">inq.pm</a></span>
+    <span>MIT licensed · Built with Tauri and Svelte</span>
+  </footer>
+</body>
+</html>
