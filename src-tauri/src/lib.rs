@@ -1,3 +1,4 @@
+mod clipboard;
 mod imaging;
 mod jpeg_meta;
 mod protocol;
@@ -26,18 +27,19 @@ async fn save_crop(req: SaveRequest) -> Result<SaveResult, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Paths of files currently on the clipboard (Explorer "Copy"). Windows only;
-/// other platforms return an empty list and the UI falls back to pasted text.
+/// Paths of files copied in Explorer / the file manager (see `clipboard.rs`).
+/// Sync on purpose: GTK's clipboard must be used from the main thread.
 #[tauri::command]
 fn clipboard_paths() -> Vec<String> {
-    #[cfg(windows)]
-    {
-        let list: Vec<String> =
-            clipboard_win::get_clipboard(clipboard_win::formats::FileList).unwrap_or_default();
-        return list;
-    }
-    #[allow(unreachable_code)]
-    Vec::new()
+    clipboard::file_paths()
+}
+
+/// Saves image pixels on the clipboard (a screenshot) as a PNG in the temp
+/// folder and returns its path; `None` when the clipboard holds no image.
+/// Sync for the same reason as `clipboard_paths`.
+#[tauri::command]
+fn clipboard_image() -> Result<Option<String>, String> {
+    clipboard::save_image()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -49,7 +51,7 @@ pub fn run() {
             let uri = request.uri().clone();
             std::thread::spawn(move || responder.respond(protocol::serve(&uri)));
         })
-        .invoke_handler(tauri::generate_handler![probe_images, save_crop, clipboard_paths])
+        .invoke_handler(tauri::generate_handler![probe_images, save_crop, clipboard_paths, clipboard_image])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

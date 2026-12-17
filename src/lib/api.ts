@@ -20,6 +20,12 @@ export async function clipboardPaths(): Promise<string[]> {
   }
 }
 
+/** Saves a pasted screenshot (image pixels on the clipboard) to a temp PNG; its path, or null. */
+export async function clipboardImage(): Promise<string | null> {
+  if (!isTauri) return null;
+  return await invoke<string | null>('clipboard_image');
+}
+
 export function previewUrl(path: string): string {
   return convertFileSrc(path, 'preview');
 }
@@ -48,11 +54,22 @@ export async function revealPath(path: string): Promise<void> {
   await revealItemInDir(path);
 }
 
-export async function onFileDrop(cb: (paths: string[]) => void): Promise<() => void> {
+/**
+ * Native drag & drop. `hover` tracks whether files are being dragged over the
+ * window: the native handler swallows the HTML `drop` event, so HTML drag
+ * events can't be used for that in Tauri (WebKitGTK would never clear it).
+ */
+export async function onFileDrop(
+  cb: (paths: string[]) => void,
+  hover: (over: boolean) => void
+): Promise<() => void> {
   if (!isTauri) return () => {};
   const { getCurrentWebview } = await import('@tauri-apps/api/webview');
   return getCurrentWebview().onDragDropEvent((e) => {
-    if (e.payload.type === 'drop') cb(e.payload.paths);
+    const t = e.payload.type;
+    if (t === 'enter' || t === 'over') hover(true);
+    else hover(false);
+    if (t === 'drop') cb(e.payload.paths);
   });
 }
 

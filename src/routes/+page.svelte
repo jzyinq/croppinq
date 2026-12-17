@@ -3,7 +3,8 @@
   import { app } from '$lib/state.svelte';
   import { RATIOS } from '$lib/ratios';
   import { moveCrop } from '$lib/geometry';
-  import { clipboardPaths, isTauri, onFileDrop, pickFiles } from '$lib/api';
+  import { clipboardImage, clipboardPaths, isTauri, onFileDrop, pickFiles } from '$lib/api';
+  import { pathsFromText } from '$lib/paths';
   import Stage from '$lib/components/Stage.svelte';
   import Panel from '$lib/components/Panel.svelte';
   import Filmstrip from '$lib/components/Filmstrip.svelte';
@@ -14,7 +15,10 @@
 
   onMount(() => {
     let off: (() => void) | undefined;
-    onFileDrop((paths) => app.addPaths(paths)).then((f) => (off = f));
+    onFileDrop(
+      (paths) => app.addPaths(paths),
+      (over) => (app.dragOver = over)
+    ).then((f) => (off = f));
     return () => off?.();
   });
 
@@ -27,17 +31,21 @@
     }
   }
 
-  function pathsFromText(text: string): string[] {
-    return text
-      .split(/\r?\n/)
-      .map((l) => l.trim().replace(/^["']|["']$/g, ''))
-      .filter((l) => /\.(jpe?g|png)$/i.test(l));
-  }
-
   async function pasteFromClipboard() {
     const paths = await clipboardPaths();
     if (paths.length) {
       await app.addPaths(paths);
+      return;
+    }
+    // a screenshot: pixels, not a file — Rust writes them to a temp PNG
+    try {
+      const pasted = await clipboardImage();
+      if (pasted) {
+        await app.addPaths([pasted]);
+        return;
+      }
+    } catch (e) {
+      app.toast(String(e), 'error');
       return;
     }
     try {
@@ -50,7 +58,7 @@
     } catch {
       /* clipboard API unavailable */
     }
-    app.toast('No image files on the clipboard', 'info');
+    app.toast('No image or image files on the clipboard', 'info');
   }
 
   function onPaste(e: ClipboardEvent) {
@@ -158,10 +166,10 @@
   class:drag-over={app.dragOver}
   ondragover={(e) => {
     e.preventDefault();
-    app.dragOver = true;
+    if (!isTauri) app.dragOver = true;
   }}
   ondragleave={(e) => {
-    if (e.target === e.currentTarget) app.dragOver = false;
+    if (!isTauri && e.target === e.currentTarget) app.dragOver = false;
   }}
   ondrop={onDrop}
   role="application"
@@ -182,7 +190,7 @@
           </svg>
           <div class="headline">Drop photos here to crop them</div>
           <div class="sub muted">
-            or click to choose · <span class="kbd">Ctrl+V</span> to paste files copied in Explorer
+            or click to choose · <span class="kbd">Ctrl+V</span> to paste a screenshot or files copied in your file manager
           </div>
           <div class="sub muted small">JPEG and PNG · nothing leaves your computer</div>
         </button>

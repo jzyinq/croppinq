@@ -12,7 +12,7 @@
   <div class="spacer"></div>
 
   <button onclick={onadd} title="Ctrl+O">Add photos</button>
-  <button onclick={onpaste} title="Ctrl+V — files copied in your file manager, or pasted paths">Paste</button>
+  <button onclick={onpaste} title="Ctrl+V — a screenshot, files copied in your file manager, or pasted paths">Paste</button>
   <button
     class="icon"
     onclick={() => (app.settings.theme = app.settings.theme === 'dark' ? 'light' : 'dark')}

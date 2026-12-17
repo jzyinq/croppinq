@@ -78,7 +78,8 @@ and a file whose path has spaces and non-ASCII characters (e.g. `~/Obrazy/zrzut 
 
 - [ ] App window opens, fonts and dark/light theme look right
 - [ ] **Add** button opens the file dialog and loads images
-- [ ] Drag & drop from the file manager (Nautilus / Dolphin) loads images
+- [x] Drag & drop from the file manager (Nautilus / Dolphin; tested in Dolphin) loads images, and the "Drop to add"
+      overlay disappears after the drop or when the drag leaves the window
 - [ ] Main image and filmstrip thumbnails display (they go through the custom `preview://` protocol;
       a blank image here means `src-tauri/src/protocol.rs` doesn't decode Linux paths correctly)
 - [ ] Path with spaces / non-ASCII characters displays and saves
@@ -88,19 +89,24 @@ and a file whose path has spaces and non-ASCII characters (e.g. `~/Obrazy/zrzut 
 - [ ] Save into a chosen folder works
 - [ ] Saved JPEG keeps EXIF and looks like the source quality (compare file sizes)
 - [ ] **Show in folder** / **Open folder** in the toast opens the file manager
+- [x] Ctrl+V with files copied in Dolphin / Nautilus adds them (tested in Dolphin)
+- [x] Ctrl+V with a screenshot on the clipboard (tested with Spectacle) adds it as
+      `/tmp/croppinq/pasted-<UTC time>.png`
 - [ ] Keyboard shortcuts: Ctrl+O (add), Ctrl+V (paste), Enter / Ctrl+Enter (save / save all),
       PageUp / PageDown (previous / next image)
 - [ ] HiDPI / fractional scaling: frame handles line up with the pointer
 - [ ] Wayland and X11 sessions both behave (if available: `GDK_BACKEND=x11 ./croppInq…` forces X11)
 
+## Tested so far
+
+- CachyOS (Arch), KDE Plasma, Wayland, Dec 2026: builds and all tests pass; app runs; paste (files and
+  screenshots) and drag & drop work. The `xdotool`, `libappindicator-gtk3` and `appmenu-gtk-module`
+  packages weren't installed and weren't needed to build. The rest of the checklist isn't done yet.
+
 ## Known gaps on Linux
 
-- **Pasting files copied in the file manager doesn't work yet.** On Windows, `clipboard_paths`
-  (`src-tauri/src/lib.rs`) reads Explorer's file list. On Linux it returns nothing, and the fallback
-  only accepts pasted plain paths. File managers put `file:///home/...` URIs on the clipboard
-  (`text/uri-list`), which `pathsFromText` in `src/routes/+page.svelte` doesn't convert yet.
-  Workaround: drag & drop, or paste plain paths. Fix: read `text/uri-list` on Linux and turn
-  `file://` URIs into paths.
+- Pasted screenshots go to `/tmp/croppinq/`, which is cleared on reboot. A crop saved "next to
+  original" from a pasted screenshot ends up there too, so use folder mode for those.
 - If the window is blank or flickers on some NVIDIA / Wayland setups, try
   `WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri dev`. That's a WebKitGTK issue, not croppInq's.
 

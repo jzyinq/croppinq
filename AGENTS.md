@@ -22,6 +22,7 @@ cropper/
 │   └── lib/
 │       ├── types.ts           # shared TS types (mirror the Rust serde structs)
 │       ├── ratios.ts          # aspect-ratio + size presets, custom ratio parsing, filename tokens
+│       ├── paths.ts           # pasted text → image paths (plain paths and file:// URIs)
 │       ├── geometry.ts        # pure crop math: makeCrop / clampCrop / moveCrop / resizeCrop
 │       ├── api.ts             # invoke() wrappers, preview URLs, dialogs + a browser-only fallback
 │       ├── state.svelte.ts    # the single app store (class with $state/$derived) — all mutations live here
@@ -35,6 +36,7 @@ cropper/
 ├── src-tauri/                 # Rust backend
 │   ├── src/
 │   │   ├── lib.rs             # Tauri builder, commands, preview:// protocol registration
+│   │   ├── clipboard.rs       # copied file lists (Windows CF_HDROP, Linux text/uri-list via GTK) + pasted screenshots → temp PNG
 │   │   ├── imaging.rs         # probe(), load_oriented(), save_crop(), output-path resolution, tests
 │   │   ├── jpeg_meta.rs       # JPEG header sniffing: DQT tables, SOF sampling/progressive, MPF
 │   │   └── protocol.rs        # preview:// handler: raw file bytes or cached thumbnails
@@ -47,7 +49,7 @@ cropper/
 
 ## How it works (data flow)
 
-1. **Adding photos.** Paths arrive via Tauri's native drag-drop event (`onDragDropEvent`), the file dialog (`plugin-dialog`), or paste (`clipboard_paths` command on Windows reads CF_HDROP; otherwise pasted text lines ending in .jpg/.png). `app.addPaths()` calls `probe_images` (Rust) which returns `ImageInfo` per file: oriented width/height, format, file size, and for JPEGs a `JpegInfo` (estimated quality, subsampling, progressive, MPF flag). Each becomes an `Item` with its own crop, ratio, portrait flag and size fraction.
+1. **Adding photos.** Paths arrive via Tauri's native drag-drop event (`onDragDropEvent`), the file dialog (`plugin-dialog`), or paste. Paste tries, in order: `clipboard_paths` (copied files: CF_HDROP on Windows, `text/uri-list` via GTK on Linux), `clipboard_image` (screenshot pixels, written as `pasted-<UTC time>.png` into `<temp>/croppinq/` and added like any file), then pasted text lines (plain paths or `file://` URIs ending in .jpg/.png, see `paths.ts`). The clipboard commands are sync on purpose: Tauri runs sync commands on the main thread, which GTK's clipboard needs. `app.addPaths()` calls `probe_images` (Rust) which returns `ImageInfo` per file: oriented width/height, format, file size, and for JPEGs a `JpegInfo` (estimated quality, subsampling, progressive, MPF flag). Each becomes an `Item` with its own crop, ratio, portrait flag and size fraction.
 
 2. **Displaying.** The webview loads the *original* file through the custom `preview://` scheme (`convertFileSrc(path, 'preview')`). The browser honours EXIF orientation automatically; Rust applies the same orientation on decode, so pixel coordinates agree. Thumbnails use `preview://…?thumb=256`, generated and cached in `protocol.rs`.
 

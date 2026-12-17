@@ -11,7 +11,7 @@ Built with [Tauri 2](https://tauri.app/) (Rust) and Svelte 5.
 - Drag to move, 8 resize handles (ratio-locked), click anywhere to jump the frame, arrow-key nudging
 - Guides: thirds, golden ratio, diagonals
 - Live outcome preview of the saved file
-- Queue: drag & drop, file dialog, paste files copied in Explorer (Windows) or pasted paths
+- Queue: drag & drop, file dialog, paste files copied in Explorer / Dolphin / Nautilus, paste a screenshot straight from the clipboard (saved as a PNG in the temp folder), or pasted paths
 - Save next to the original (`name_16x9.jpg`) or into a fixed folder keeping the filename; "Apply to all" + "Save all"
 - Pixel-exact crops, no resampling
 - JPEG output re-uses the **source file's own quantization tables**, chroma subsampling and progressive mode, so quality matches the input; EXIF and ICC profile are carried over
