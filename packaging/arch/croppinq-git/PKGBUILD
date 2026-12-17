@@ -5,7 +5,7 @@
 
 pkgname=croppinq-git
 _name=croppinq
-pkgver=0.2.0.r0.g0000000
+pkgver=0.3.0.r0.g0000000
 pkgrel=1
 pkgdesc='Fast, local photo cropper that keeps the source JPEG quality (local git build)'
 arch=('x86_64' 'aarch64')
@@ -36,7 +36,7 @@ sha256sums=('SKIP')
 
 pkgver() {
   cd "$_name"
-  # <app version>.r<commit count>.g<short hash>, e.g. 0.2.0.r11.g88a9268
+  # <app version>.r<commit count>.g<short hash>, e.g. 0.3.0.r11.g88a9268
   printf '%s.r%s.g%s' \
     "$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)" \
     "$(git rev-list --count HEAD)" \

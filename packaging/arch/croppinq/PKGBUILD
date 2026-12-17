@@ -3,7 +3,7 @@
 # See packaging/arch/README.md; croppinq-git/ builds from a local clone instead.
 
 pkgname=croppinq
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Fast, local photo cropper that keeps the source JPEG quality'
 arch=('x86_64' 'aarch64')

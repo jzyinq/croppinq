@@ -39,7 +39,7 @@ makepkg -si                  # builds (a few minutes: release LTO), runs tests, 
 ```
 
 - Only **committed** changes are built; commit first. The branch is whichever one is checked out.
-- Version looks like `0.2.0.r12.g1a2b3c4` (app version, commit count, commit hash), so pacman sees
+- Version looks like `0.3.0.r12.g1a2b3c4` (app version, commit count, commit hash), so pacman sees
   each new commit as an upgrade. Re-run `makepkg -si` to update.
 - `makepkg --nocheck -si` skips the test run.
 - makepkg rewrites the `pkgver=` line in `croppinq-git/PKGBUILD` on every build (normal for `-git`
@@ -60,7 +60,7 @@ Uninstall: `sudo pacman -R croppinq` (or `croppinq-git`).
 
 1. Bump the version in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`,
    `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, commit, push.
-2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0` (the Release workflow builds the Windows and
+2. Tag and push, e.g. `git tag v0.3.0 && git push origin v0.3.0` (the Release workflow builds the Windows and
    Linux installers into a draft GitHub Release).
 3. In `croppinq/PKGBUILD`: set `pkgver`, reset `pkgrel=1`, then `updpkgsums` to replace `SKIP`
    with the tarball's sha256. Commit.
@@ -71,9 +71,10 @@ Pack the working tree like GitHub's tag tarball and build from it (makepkg uses 
 the source's name instead of downloading):
 
 ```bash
+v=$(sed -n 's/^pkgver=//p' packaging/arch/croppinq/PKGBUILD)
 T=/tmp/croppinq-pkgtest; rm -rf $T; mkdir -p $T; cp packaging/arch/croppinq/PKGBUILD $T/
 git ls-files -co --exclude-standard -z \
-  | tar --null -T - --transform "s,^,croppinq-0.2.0/," -czf $T/croppinq-0.2.0.tar.gz
+  | tar --null -T - --transform "s,^,croppinq-$v/," -czf $T/croppinq-$v.tar.gz
 cd $T && makepkg -f
 ```
 
