@@ -54,3 +54,7 @@ Arch-based distros: `cd packaging/arch/croppinq-git && makepkg -si` builds and i
 - EXIF is dropped when the source had a rotation tag (rotation is baked into the pixels instead)
 - No lossless MCU-aligned JPEG cropping yet: each save is one re-encode at matched quality
 - PNG ancillary chunks (ICC, text) are not preserved
+
+## License
+
+MIT, see [LICENSE](LICENSE).

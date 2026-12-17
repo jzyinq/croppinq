@@ -32,6 +32,7 @@
     "shortDescription": "Fast, local photo cropper",
     "longDescription": "Crop photos and screenshots to any aspect ratio, locally. JPEG output reuses the source file's quantization tables, so quality matches the input; PNG stays lossless.",
     "homepage": "https://github.com/jzyinq/croppinq",
+    "license": "MIT",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

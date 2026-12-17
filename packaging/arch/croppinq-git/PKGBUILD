@@ -78,5 +78,6 @@ package() {
   install -Dm644 src-tauri/icons/icon.png       "$icons/512x512/apps/croppinq.png"
   install -Dm644 src-tauri/icons/icon.svg       "$icons/scalable/apps/croppinq.svg"
 
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$_name/README.md"
 }

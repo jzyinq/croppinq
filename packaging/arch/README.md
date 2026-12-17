@@ -83,4 +83,4 @@ cd $T && makepkg -f
 Not published yet. When the repo is public: `croppinq/` goes to `ssh://aur@aur.archlinux.org/croppinq.git`
 with real checksums (step 3 above) and a `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`). An AUR
 `croppinq-git` would need its `source` switched from the local path to
-`git+https://github.com/jzyinq/croppinq.git`. Add a `LICENSE` file to the repo before publishing.
+`git+https://github.com/jzyinq/croppinq.git`.

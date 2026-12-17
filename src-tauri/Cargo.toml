@@ -3,6 +3,7 @@ name = "croppinq"
 version = "0.3.0"
 description = "Fast local photo cropper"
 authors = ["Inq"]
+license = "MIT"
 edition = "2024"
 
 [lib]
