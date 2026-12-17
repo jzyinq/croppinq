@@ -8,3 +8,10 @@ node_modules
 !.env.example
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# makepkg output under packaging/arch/<pkg>/
+/packaging/arch/*/src/
+/packaging/arch/*/pkg/
+/packaging/arch/*/*.pkg.tar*
+/packaging/arch/*/*.tar.gz
+/packaging/arch/croppinq-git/croppinq/

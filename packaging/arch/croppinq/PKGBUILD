@@ -1,0 +1,67 @@
+# Maintainer: Inq
+# Builds croppInq from a tagged GitHub release (needs a public repo and a v$pkgver tag).
+# See packaging/arch/README.md; croppinq-git/ builds from a local clone instead.
+
+pkgname=croppinq
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Fast, local photo cropper that keeps the source JPEG quality'
+arch=('x86_64' 'aarch64')
+url='https://github.com/jzyinq/croppinq'
+license=('MIT')
+depends=(
+  'cairo'
+  'dbus'
+  'gcc-libs'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'hicolor-icon-theme'
+  'libsoup3'
+  'webkit2gtk-4.1'
+)
+makedepends=('cargo' 'nodejs' 'npm')
+# makepkg's LTO flags clash with Cargo's own LTO; release profile already strips.
+options=('!lto' '!debug')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  npm ci --no-audit --no-fund
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --manifest-path src-tauri/Cargo.toml \
+    --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_NET_OFFLINE=true
+  # builds the frontend (beforeBuildCommand) and the release binary, no deb/rpm/AppImage
+  npx --no-install tauri build --no-bundle --ci
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  npm test
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_NET_OFFLINE=true
+  cargo test --locked --manifest-path src-tauri/Cargo.toml
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 src-tauri/target/release/croppinq "$pkgdir/usr/bin/croppinq"
+  install -Dm644 packaging/linux/croppinq.desktop "$pkgdir/usr/share/applications/croppinq.desktop"
+
+  local icons="$pkgdir/usr/share/icons/hicolor"
+  install -Dm644 src-tauri/icons/32x32.png      "$icons/32x32/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/128x128.png    "$icons/128x128/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/128x128@2x.png "$icons/256x256/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/icon.png       "$icons/512x512/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/icon.svg       "$icons/scalable/apps/croppinq.svg"
+
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

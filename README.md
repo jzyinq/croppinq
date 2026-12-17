@@ -46,7 +46,7 @@ GitHub Actions builds the Windows installers on every push to `main` (see `.gith
 
 ## Linux
 
-Not built by CI yet. See [LINUX.md](LINUX.md) for build steps and a manual test checklist.
+Arch-based distros: `cd packaging/arch/croppinq-git && makepkg -si` builds and installs from your clone (see [`packaging/arch/`](packaging/arch/README.md)). Linux isn't built by CI yet; see [LINUX.md](LINUX.md) for building on other distros and a manual test checklist.
 
 ## Known limitations (v0.1)
 

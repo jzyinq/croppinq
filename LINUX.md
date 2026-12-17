@@ -7,6 +7,13 @@ checking it by hand, before we automate Linux builds in GitHub Actions.
 On Linux the app renders in **WebKitGTK** instead of WebView2, so the UI needs a once-over even where
 the code is identical.
 
+## Installing
+
+| Distro | How |
+|---|---|
+| Arch / Manjaro / CachyOS / EndeavourOS | [`packaging/arch/`](packaging/arch/README.md): `cd packaging/arch/croppinq-git && makepkg -si` builds your clone; a release `PKGBUILD` for the AUR is ready for when the repo is public |
+| Others | build from source (below); `.deb` / `.rpm` / AppImage builds are coming |
+
 ## 1. System packages
 
 Tauri 2 needs WebKitGTK 4.1 and a few build libraries.

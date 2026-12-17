@@ -1,0 +1,82 @@
+# Maintainer: Inq
+# Builds croppInq from the local clone this file sits in: the last commit on the
+# checked-out branch (uncommitted changes are NOT included). Works with a private
+# repo and needs no tag. See packaging/arch/README.md.
+
+pkgname=croppinq-git
+_name=croppinq
+pkgver=0.2.0.r0.g0000000
+pkgrel=1
+pkgdesc='Fast, local photo cropper that keeps the source JPEG quality (local git build)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/jzyinq/croppinq'
+license=('MIT')
+depends=(
+  'cairo'
+  'dbus'
+  'gcc-libs'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'hicolor-icon-theme'
+  'libsoup3'
+  'webkit2gtk-4.1'
+)
+makedepends=('cargo' 'git' 'nodejs' 'npm')
+provides=("$_name")
+conflicts=("$_name")
+options=('!lto' '!debug')
+
+# repo root = three levels up from packaging/arch/croppinq-git/
+_repo="$(realpath "${startdir:-.}/../../..")"
+_branch="$(git -C "$_repo" branch --show-current 2>/dev/null)"
+source=("$_name::git+file://$_repo#branch=${_branch:-main}")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_name"
+  # <app version>.r<commit count>.g<short hash>, e.g. 0.2.0.r11.g88a9268
+  printf '%s.r%s.g%s' \
+    "$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)" \
+    "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd "$_name"
+  npm ci --no-audit --no-fund
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --manifest-path src-tauri/Cargo.toml \
+    --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_name"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_NET_OFFLINE=true
+  npx --no-install tauri build --no-bundle --ci
+}
+
+check() {
+  cd "$_name"
+  npm test
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_NET_OFFLINE=true
+  cargo test --locked --manifest-path src-tauri/Cargo.toml
+}
+
+package() {
+  cd "$_name"
+  install -Dm755 src-tauri/target/release/croppinq "$pkgdir/usr/bin/croppinq"
+  install -Dm644 packaging/linux/croppinq.desktop "$pkgdir/usr/share/applications/croppinq.desktop"
+
+  local icons="$pkgdir/usr/share/icons/hicolor"
+  install -Dm644 src-tauri/icons/32x32.png      "$icons/32x32/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/128x128.png    "$icons/128x128/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/128x128@2x.png "$icons/256x256/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/icon.png       "$icons/512x512/apps/croppinq.png"
+  install -Dm644 src-tauri/icons/icon.svg       "$icons/scalable/apps/croppinq.svg"
+
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$_name/README.md"
+}

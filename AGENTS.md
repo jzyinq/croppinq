@@ -44,6 +44,9 @@ cropper/
 │   ├── tauri.conf.json        # window size/title, dev/build commands
 │   ├── Cargo.toml
 │   └── tests/fixtures/        # sample JPEG used by cargo tests
+├── packaging/
+│   ├── linux/croppinq.desktop # menu entry shared by Linux packages (name = window app ID `croppinq`)
+│   └── arch/              # croppinq-git/ (local clone) and croppinq/ (v* tag) PKGBUILDs; see packaging/arch/README.md
 └── static/                    # favicon only — do NOT leave test images here, they ship in the bundle
 ```
 
