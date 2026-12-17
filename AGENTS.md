@@ -42,6 +42,7 @@ cropper/
 │   │   └── protocol.rs        # preview:// handler: raw file bytes or cached thumbnails
 │   ├── capabilities/default.json  # permissions for the main window
 │   ├── tauri.conf.json        # window size/title, dev/build commands
+│   ├── tauri.linux.conf.json  # Linux-only overrides: lowercase productName, icons, .deb/.rpm desktop file
 │   ├── Cargo.toml
 │   └── tests/fixtures/        # sample JPEG used by cargo tests
 ├── packaging/
@@ -95,7 +96,7 @@ npm run tauri build         # release bundle → src-tauri/target/release/bundle
 
 `cargo test` needs `build/` to exist (Tauri embeds it at compile time): run `npm run build` once first.
 
-CI: `.github/workflows/windows.yml` runs `npm run check`, `npm test`, `cargo test --locked` and builds the MSI + NSIS installers on `windows-latest` for pushes to main, PRs and manual runs (installers → run artifacts); a `v*` tag also creates a draft GitHub Release. Keep `Cargo.lock` and `package-lock.json` committed — CI uses `--locked` / `npm ci`. Linux build/test steps are in [`LINUX.md`](LINUX.md); no Linux CI yet.
+CI: `.github/workflows/ci.yml` runs tests only, on pushes to main and PRs: `npm run check`, `npm test`, `cargo test --locked` on Ubuntu, plus `cargo test --locked` on Windows (keeps Windows-only code compiling). `.github/workflows/release.yml` builds installers only on a `v*` tag: Windows MSI + NSIS and Linux .deb / .rpm / AppImage (on ubuntu-22.04 for older glibc), all attached to one *draft* GitHub Release; it fails first if the tag doesn't match the version in `package.json` / `Cargo.toml` / `tauri.conf.json`. A manual run of the Release workflow builds the same files as run artifacts without a release. Keep `Cargo.lock` and `package-lock.json` committed — CI uses `--locked` / `npm ci`. Linux packaging: `src-tauri/tauri.linux.conf.json` is merged over `tauri.conf.json` on Linux builds only. It sets `productName` to lowercase `croppinq` (so the .deb/.rpm package, the AppImage file and `croppinq.desktop` all match the window's app ID; the visible name stays croppInq via the window title and the desktop file), uses standard-size icons, and points .deb/.rpm at `packaging/linux/croppinq.desktop`. Arch PKGBUILDs are in `packaging/arch/`.
 
 `npm run tauri dev` binds vite to 127.0.0.1:1420 with `strictPort`; a second dev server on that port will fail. Windows shows a firewall prompt for Node on first run — it's the dev server, not the app; cancelling is fine.
 

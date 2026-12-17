@@ -2,7 +2,8 @@
 
 croppInq is developed on Windows, but nothing in the code is tied to it: Tauri, the Svelte UI and the
 image pipeline are cross-platform. This page is the checklist for building it on a Linux machine and
-checking it by hand, before we automate Linux builds in GitHub Actions.
+checking it by hand. Release builds of the .deb, .rpm and AppImage come from GitHub Actions
+(`.github/workflows/release.yml`) when a `v*` tag is pushed.
 
 On Linux the app renders in **WebKitGTK** instead of WebView2, so the UI needs a once-over even where
 the code is identical.
@@ -12,7 +13,10 @@ the code is identical.
 | Distro | How |
 |---|---|
 | Arch / Manjaro / CachyOS / EndeavourOS | [`packaging/arch/`](packaging/arch/README.md): `cd packaging/arch/croppinq-git && makepkg -si` builds your clone; a release `PKGBUILD` for the AUR is ready for when the repo is public |
-| Others | build from source (below); `.deb` / `.rpm` / AppImage builds are coming |
+| Debian / Ubuntu | `.deb` from GitHub Releases: `sudo apt install ./croppinq_*_amd64.deb` |
+| Fedora / openSUSE | `.rpm` from GitHub Releases: `sudo dnf install ./croppinq-*.x86_64.rpm` |
+| Any other | `.AppImage` from GitHub Releases: `chmod +x croppinq_*.AppImage`, then run it. Needs FUSE 2 (`fuse2` / `libfuse2`); without it run with `APPIMAGE_EXTRACT_AND_RUN=1` |
+| Anything | build from source (below) |
 
 ## 1. System packages
 
@@ -71,9 +75,9 @@ time. `npm run tauri dev` / `build` do that for you.
 
 | Folder | What | Install / run |
 |---|---|---|
-| `deb/` | Debian/Ubuntu package | `sudo apt install ./croppInq_*.deb` |
-| `rpm/` | Fedora/openSUSE package | `sudo dnf install ./croppInq-*.rpm` |
-| `appimage/` | Portable single file | `chmod +x croppInq_*.AppImage && ./croppInq_*.AppImage` |
+| `deb/` | Debian/Ubuntu package | `sudo apt install ./croppinq_*.deb` |
+| `rpm/` | Fedora/openSUSE package | `sudo dnf install ./croppinq-*.rpm` |
+| `appimage/` | Portable single file | `chmod +x croppinq_*.AppImage && ./croppinq_*.AppImage` |
 
 Building only one format: `npm run tauri build -- --bundles deb` (or `rpm`, `appimage`).
 AppImage builds download `linuxdeploy` on first run, so they need network access.

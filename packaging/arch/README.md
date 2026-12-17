@@ -60,7 +60,8 @@ Uninstall: `sudo pacman -R croppinq` (or `croppinq-git`).
 
 1. Bump the version in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`,
    `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, commit, push.
-2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0` (CI also makes a draft GitHub Release).
+2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0` (the Release workflow builds the Windows and
+   Linux installers into a draft GitHub Release).
 3. In `croppinq/PKGBUILD`: set `pkgver`, reset `pkgrel=1`, then `updpkgsums` to replace `SKIP`
    with the tarball's sha256. Commit.
 

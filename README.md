@@ -42,11 +42,11 @@ cd src-tauri && cargo test   # Rust: JPEG quality matching, PNG, output paths
 
 One Rust test needs a local Ultra HDR screenshot and is skipped by default; run it with `cargo test -- --ignored`.
 
-GitHub Actions builds the Windows installers on every push to `main` (see `.github/workflows/windows.yml`); pushing a `v*` tag creates a draft release.
+GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`). Pushing a `v*` tag builds the Windows installers (MSI, NSIS) and Linux packages (.deb, .rpm, AppImage) and attaches them to a draft GitHub Release (`.github/workflows/release.yml`).
 
 ## Linux
 
-Arch-based distros: `cd packaging/arch/croppinq-git && makepkg -si` builds and installs from your clone (see [`packaging/arch/`](packaging/arch/README.md)). Linux isn't built by CI yet; see [LINUX.md](LINUX.md) for building on other distros and a manual test checklist.
+Arch-based distros: `cd packaging/arch/croppinq-git && makepkg -si` builds and installs from your clone (see [`packaging/arch/`](packaging/arch/README.md)). Other distros: .deb, .rpm and AppImage from the GitHub Releases page. See [LINUX.md](LINUX.md) for building from source and a manual test checklist.
 
 ## Known limitations (v0.1)
 
