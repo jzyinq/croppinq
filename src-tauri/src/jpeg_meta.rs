@@ -77,8 +77,7 @@ pub fn sniff(data: &[u8]) -> Option<JpegInfo> {
                     let mut t = [0u16; 64];
                     for k in 0..64 {
                         let v = if pq == 0 {
-                            let v = *seg.get(p + k)? as u16;
-                            v
+                            *seg.get(p + k)? as u16
                         } else {
                             u16::from_be_bytes([*seg.get(p + 2 * k)?, *seg.get(p + 2 * k + 1)?])
                         };

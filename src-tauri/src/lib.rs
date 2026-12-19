@@ -11,8 +11,16 @@ async fn probe_images(paths: Vec<String>) -> Vec<ProbeResult> {
         paths
             .into_iter()
             .map(|p| match imaging::probe(&p) {
-                Ok(info) => ProbeResult { path: p, info: Some(info), error: None },
-                Err(e) => ProbeResult { path: p, info: None, error: Some(e) },
+                Ok(info) => ProbeResult {
+                    path: p,
+                    info: Some(info),
+                    error: None,
+                },
+                Err(e) => ProbeResult {
+                    path: p,
+                    info: None,
+                    error: Some(e),
+                },
             })
             .collect()
     })
@@ -51,7 +59,12 @@ pub fn run() {
             let uri = request.uri().clone();
             std::thread::spawn(move || responder.respond(protocol::serve(&uri)));
         })
-        .invoke_handler(tauri::generate_handler![probe_images, save_crop, clipboard_paths, clipboard_image])
+        .invoke_handler(tauri::generate_handler![
+            probe_images,
+            save_crop,
+            clipboard_paths,
+            clipboard_image
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

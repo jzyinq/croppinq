@@ -45,7 +45,12 @@ pub fn serve(uri: &Uri) -> Response<Vec<u8>> {
 }
 
 fn content_type(p: &Path) -> &'static str {
-    match p.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).as_deref() {
+    match p
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_ascii_lowercase())
+        .as_deref()
+    {
         Some("png") => "image/png",
         Some("jpg") | Some("jpeg") => "image/jpeg",
         _ => "application/octet-stream",
@@ -57,10 +62,10 @@ fn thumbnail(path: &Path, size: u32) -> Result<Vec<u8>, String> {
         .and_then(|m| m.modified())
         .map_err(|e| e.to_string())?;
     let key = (path.to_path_buf(), size);
-    if let Some((t, bytes)) = THUMBS.lock().unwrap().get(&key) {
-        if *t == mtime {
-            return Ok(bytes.as_ref().clone());
-        }
+    if let Some((t, bytes)) = THUMBS.lock().unwrap().get(&key)
+        && *t == mtime
+    {
+        return Ok(bytes.as_ref().clone());
     }
     let (img, _, _) = crate::imaging::load_oriented(path)?;
     let small = img.thumbnail(size, size).to_rgb8();

@@ -1,6 +1,6 @@
 # Tests on every push to main and every pull request. No installers here: those are built by
 # release.yml when a v* tag is pushed, which also runs these tests before publishing.
-# - Linux: svelte-check, Vitest, Rust tests.
+# - Linux: svelte-check, Vitest, rustfmt, Clippy, Rust tests.
 # - Windows: Rust tests only, so Windows-only code (clipboard-win) keeps compiling and passing.
 name: CI
 
@@ -36,6 +36,8 @@ jobs:
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -52,6 +54,14 @@ jobs:
       # Tauri embeds ../build at compile time, so the frontend must exist before cargo test.
       - name: Build frontend
         run: npm run build
+
+      - name: Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Rust tests
         working-directory: src-tauri

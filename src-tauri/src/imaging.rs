@@ -80,7 +80,10 @@ fn format_of(path: &Path) -> Result<ImageFormat, String> {
         .map_err(|e| e.to_string())?;
     match reader.format() {
         Some(f @ (ImageFormat::Jpeg | ImageFormat::Png)) => Ok(f),
-        Some(f) => Err(format!("unsupported format {:?} (only JPEG and PNG for now)", f)),
+        Some(f) => Err(format!(
+            "unsupported format {:?} (only JPEG and PNG for now)",
+            f
+        )),
         None => Err("not a recognised image".into()),
     }
 }
@@ -120,10 +123,22 @@ pub fn probe(path: &str) -> Result<ImageInfo, String> {
 
     Ok(ImageInfo {
         path: path.to_string(),
-        dir: p.parent().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default(),
-        name: p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-        stem: p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-        ext: p.extension().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default(),
+        dir: p
+            .parent()
+            .map(|d| d.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+        name: p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+        stem: p
+            .file_stem()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+        ext: p
+            .extension()
+            .map(|n| n.to_string_lossy().to_lowercase())
+            .unwrap_or_default(),
         width: w,
         height: h,
         format: match format {
@@ -141,7 +156,9 @@ fn read_prefix(p: &Path, max: usize) -> Result<Vec<u8>, String> {
     use std::io::Read;
     let f = fs::File::open(p).map_err(|e| e.to_string())?;
     let mut buf = Vec::with_capacity(max.min(1 << 20));
-    f.take(max as u64).read_to_end(&mut buf).map_err(|e| e.to_string())?;
+    f.take(max as u64)
+        .read_to_end(&mut buf)
+        .map_err(|e| e.to_string())?;
     Ok(buf)
 }
 
@@ -239,7 +256,9 @@ fn encode_jpeg(img: &DynamicImage, info: Option<&JpegInfo>) -> Result<Vec<u8>, S
     let (w, h) = (img.width() as u16, img.height() as u16);
     match img {
         DynamicImage::ImageLuma8(l) => enc.encode(l.as_raw(), w, h, ColorType::Luma),
-        DynamicImage::ImageLumaA8(_) | DynamicImage::ImageLuma16(_) | DynamicImage::ImageLumaA16(_) => {
+        DynamicImage::ImageLumaA8(_)
+        | DynamicImage::ImageLuma16(_)
+        | DynamicImage::ImageLumaA16(_) => {
             enc.encode(img.to_luma8().as_raw(), w, h, ColorType::Luma)
         }
         DynamicImage::ImageRgb8(r) => enc.encode(r.as_raw(), w, h, ColorType::Rgb),
@@ -267,7 +286,9 @@ fn attach_jpeg_metadata(
     if matches!(orientation, Orientation::NoTransforms) {
         out.set_exif(src.exif());
     } else if src.exif().is_some() {
-        warnings.push("EXIF dropped: source had an orientation tag that was baked into the pixels".into());
+        warnings.push(
+            "EXIF dropped: source had an orientation tag that was baked into the pixels".into(),
+        );
     }
     out.set_icc_profile(src.icc_profile());
     if info.as_ref().map(|i| i.mpf).unwrap_or(false) {
@@ -277,14 +298,23 @@ fn attach_jpeg_metadata(
 }
 
 fn resolve_output(src: &Path, spec: &OutputSpec) -> Result<PathBuf, String> {
-    let stem = src.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or("crop".into());
-    let ext = src.extension().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let stem = src
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or("crop".into());
+    let ext = src
+        .extension()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let dir: PathBuf = match spec.mode.as_str() {
         "folder" => match &spec.folder {
             Some(f) if !f.trim().is_empty() => PathBuf::from(f),
             _ => return Err("no output folder chosen".into()),
         },
-        _ => src.parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from(".")),
+        _ => src
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from(".")),
     };
     let file = |s: &str| {
         if ext.is_empty() {
@@ -322,7 +352,10 @@ fn same_file(a: &Path, b: &Path) -> bool {
 mod tests {
     use super::*;
 
-    const STEAM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/steam_q90_420.jpg");
+    const STEAM: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/steam_q90_420.jpg"
+    );
 
     /// Fresh, empty temp dir per test: tests run in parallel, so they must not share one.
     fn tmp(name: &str) -> PathBuf {
@@ -344,7 +377,12 @@ mod tests {
     fn roundtrip(src: &str, name: &str) -> (JpegInfo, JpegInfo, Vec<u8>) {
         let dir = tmp(name);
         let info = probe(src).expect("probe");
-        let crop = Crop { x: 7, y: 5, w: info.width / 2 + 3, h: info.height / 2 + 1 };
+        let crop = Crop {
+            x: 7,
+            y: 5,
+            w: info.width / 2 + 3,
+            h: info.height / 2 + 1,
+        };
         let res = save_crop(&SaveRequest {
             path: src.into(),
             crop,
@@ -370,8 +408,14 @@ mod tests {
         // The fixture is committed, so a missing file is a failure, not a skip.
         assert!(Path::new(STEAM).exists(), "missing fixture {STEAM}");
         let (a, b, _) = roundtrip(STEAM, "steam");
-        assert_eq!(a.luma_table, b.luma_table, "luma quant table must match source");
-        assert_eq!(a.chroma_table, b.chroma_table, "chroma quant table must match source");
+        assert_eq!(
+            a.luma_table, b.luma_table,
+            "luma quant table must match source"
+        );
+        assert_eq!(
+            a.chroma_table, b.chroma_table,
+            "chroma quant table must match source"
+        );
         assert_eq!(a.subsampling, b.subsampling);
         assert_eq!(a.progressive, b.progressive);
         assert_eq!(a.quality, b.quality);
@@ -391,7 +435,10 @@ mod tests {
         assert_eq!(a.luma_table, b.luma_table);
         use img_parts::ImageICC;
         let j = img_parts::jpeg::Jpeg::from_bytes(out.into()).unwrap();
-        assert!(j.icc_profile().is_some(), "ICC profile must be carried over");
+        assert!(
+            j.icc_profile().is_some(),
+            "ICC profile must be carried over"
+        );
     }
 
     // ---- output path resolution ----
@@ -414,7 +461,10 @@ mod tests {
         fs::write(dir.join("shot_c (1).jpg"), b"x").unwrap();
 
         let s = spec("beside", None, "_c", false);
-        assert_eq!(resolve_output(&src, &s).unwrap(), dir.join("shot_c (2).jpg"));
+        assert_eq!(
+            resolve_output(&src, &s).unwrap(),
+            dir.join("shot_c (2).jpg")
+        );
 
         let s = spec("beside", None, "_c", true);
         assert_eq!(resolve_output(&src, &s).unwrap(), dir.join("shot_c.jpg"));
@@ -436,7 +486,10 @@ mod tests {
         let src = dir.join("shot.jpg");
         fs::copy(STEAM, &src).unwrap();
         let outdir = dir.join("out");
-        assert_eq!(resolve_output(&src, &spec("folder", Some(&outdir), "", false)).unwrap(), outdir.join("shot.jpg"));
+        assert_eq!(
+            resolve_output(&src, &spec("folder", Some(&outdir), "", false)).unwrap(),
+            outdir.join("shot.jpg")
+        );
         assert!(resolve_output(&src, &spec("folder", None, "", false)).is_err());
         assert!(resolve_output(&src, &spec("folder", Some(Path::new("  ")), "", false)).is_err());
     }
@@ -447,10 +500,17 @@ mod tests {
     fn png_crop_is_pixel_exact() {
         let dir = tmp("png");
         let src = dir.join("grad.png");
-        let img = image::RgbaImage::from_fn(64, 48, |x, y| image::Rgba([(x * 4) as u8, (y * 5) as u8, (x ^ y) as u8, 255]));
+        let img = image::RgbaImage::from_fn(64, 48, |x, y| {
+            image::Rgba([(x * 4) as u8, (y * 5) as u8, (x ^ y) as u8, 255])
+        });
         img.save(&src).unwrap();
 
-        let crop = Crop { x: 10, y: 7, w: 33, h: 20 };
+        let crop = Crop {
+            x: 10,
+            y: 7,
+            w: 33,
+            h: 20,
+        };
         let res = save_crop(&SaveRequest {
             path: src.to_string_lossy().into(),
             crop,
@@ -472,11 +532,30 @@ mod tests {
         fs::copy(STEAM, &src).unwrap();
         let info = probe(&src.to_string_lossy()).unwrap();
         for crop in [
-            Crop { x: 0, y: 0, w: 0, h: 10 },
-            Crop { x: 1, y: 0, w: info.width, h: 10 },
-            Crop { x: 0, y: info.height - 5, w: 10, h: 10 },
+            Crop {
+                x: 0,
+                y: 0,
+                w: 0,
+                h: 10,
+            },
+            Crop {
+                x: 1,
+                y: 0,
+                w: info.width,
+                h: 10,
+            },
+            Crop {
+                x: 0,
+                y: info.height - 5,
+                w: 10,
+                h: 10,
+            },
         ] {
-            let req = SaveRequest { path: src.to_string_lossy().into(), crop, output: spec("beside", None, "_x", false) };
+            let req = SaveRequest {
+                path: src.to_string_lossy().into(),
+                crop,
+                output: spec("beside", None, "_x", false),
+            };
             assert!(save_crop(&req).is_err(), "{crop:?} should be rejected");
         }
         assert!(!dir.join("shot_x.jpg").exists());
@@ -490,11 +569,19 @@ mod tests {
         fs::copy(STEAM, &src).unwrap();
         let res = save_crop(&SaveRequest {
             path: src.to_string_lossy().into(),
-            crop: Crop { x: 0, y: 0, w: 32, h: 32 },
+            crop: Crop {
+                x: 0,
+                y: 0,
+                w: 32,
+                h: 32,
+            },
             output: spec("beside", None, "_1x1", false),
         })
         .unwrap();
-        assert_eq!(Path::new(&res.out_path), dir.join("Zrzut ekranu 2026 – ąę_1x1.jpg"));
+        assert_eq!(
+            Path::new(&res.out_path),
+            dir.join("Zrzut ekranu 2026 – ąę_1x1.jpg")
+        );
         assert!(Path::new(&res.out_path).exists());
     }
 

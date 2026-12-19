@@ -105,15 +105,27 @@ fn bmp_to_png(bmp: &[u8]) -> Result<Vec<u8>, String> {
 
 /// Writes `pasted-YYYY-MM-DD_HHMMSS.png` (UTC), adding ` (n)` if it exists.
 fn write_unique(dir: &Path, bytes: &[u8]) -> Result<PathBuf, String> {
-    let secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
     let stem = format!("pasted-{}", utc_stamp(secs));
     for n in 0..1000 {
-        let name = if n == 0 { format!("{stem}.png") } else { format!("{stem} ({n}).png") };
+        let name = if n == 0 {
+            format!("{stem}.png")
+        } else {
+            format!("{stem} ({n}).png")
+        };
         let path = dir.join(name);
-        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
             Ok(mut f) => {
                 use std::io::Write;
-                f.write_all(bytes).map_err(|e| format!("Can't write {}: {e}", path.display()))?;
+                f.write_all(bytes)
+                    .map_err(|e| format!("Can't write {}: {e}", path.display()))?;
                 return Ok(path);
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -169,7 +181,8 @@ mod tests {
 
     #[test]
     fn bmp_converts_to_identical_png_pixels() {
-        let src = image::RgbImage::from_fn(5, 3, |x, y| image::Rgb([x as u8 * 40, y as u8 * 80, 7]));
+        let src =
+            image::RgbImage::from_fn(5, 3, |x, y| image::Rgb([x as u8 * 40, y as u8 * 80, 7]));
         let mut bmp = std::io::Cursor::new(Vec::new());
         src.write_to(&mut bmp, image::ImageFormat::Bmp).unwrap();
         let png = bmp_to_png(bmp.get_ref()).unwrap();
