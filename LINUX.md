@@ -51,7 +51,7 @@ Other distros: see Tauri's prerequisites page, <https://v2.tauri.app/start/prere
 
 - **Rust**: stable via rustup (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`).
   The crate uses edition 2024, so Rust 1.85 or newer.
-- **Node**: 22 LTS or newer (Windows dev machine uses Node 24), with npm.
+- **Node**: the latest LTS, with npm.
 
 ## 3. Build and run
 
