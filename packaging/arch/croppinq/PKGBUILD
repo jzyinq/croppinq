@@ -1,5 +1,5 @@
 # Maintainer: Inq
-# Builds croppInq from a tagged GitHub release (needs a public repo and a v$pkgver tag).
+# Builds croppInq from a tagged GitHub release (needs a v$pkgver tag).
 # See packaging/arch/README.md; croppinq-git/ builds from a local clone instead.
 
 pkgname=croppinq
@@ -25,7 +25,7 @@ makedepends=('cargo' 'nodejs' 'npm')
 # makepkg's LTO flags clash with Cargo's own LTO; release profile already strips.
 options=('!lto' '!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('2190bd8c144191cf8351859d21fd8a7cc5e65244ff7a792343403225ea594609')
 
 prepare() {
   cd "$pkgname-$pkgver"

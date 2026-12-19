@@ -1,7 +1,6 @@
 # Maintainer: Inq
 # Builds croppInq from the local clone this file sits in: the last commit on the
-# checked-out branch (uncommitted changes are NOT included). Works with a private
-# repo and needs no tag. See packaging/arch/README.md.
+# checked-out branch (uncommitted changes are NOT included). Needs no tag. See packaging/arch/README.md.
 
 pkgname=croppinq-git
 _name=croppinq

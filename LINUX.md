@@ -12,7 +12,7 @@ the code is identical.
 
 | Distro | How |
 |---|---|
-| Arch / Manjaro / CachyOS / EndeavourOS | [`packaging/arch/`](packaging/arch/README.md): `cd packaging/arch/croppinq-git && makepkg -si` builds your clone; a release `PKGBUILD` for the AUR is ready for when the repo is public |
+| Arch / Manjaro / CachyOS / EndeavourOS | [`packaging/arch/`](packaging/arch/README.md): `cd packaging/arch/croppinq-git && makepkg -si` builds your clone; `packaging/arch/croppinq` builds the latest release |
 | Debian / Ubuntu | `.deb` from GitHub Releases: `sudo apt install ./croppinq_*_amd64.deb` |
 | Fedora / openSUSE | `.rpm` from GitHub Releases: `sudo dnf install ./croppinq-*.x86_64.rpm` |
 | Any other | `.AppImage` from GitHub Releases: `chmod +x croppinq_*.AppImage`, then run it. Needs FUSE 2 (`fuse2` / `libfuse2`); without it run with `APPIMAGE_EXTRACT_AND_RUN=1` |

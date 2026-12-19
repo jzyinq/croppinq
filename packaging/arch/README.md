@@ -4,8 +4,8 @@ Two PKGBUILDs that install the same files:
 
 | Folder | Builds from | Use it when |
 |---|---|---|
-| [`croppinq-git/`](croppinq-git/PKGBUILD) | **your local clone**: the last commit on the checked-out branch | now: works with a private repo, no tag needed |
-| [`croppinq/`](croppinq/PKGBUILD) | the `v$pkgver` tag tarball from GitHub, checksum-verified | once the repo is public; this is the one for the AUR |
+| [`croppinq-git/`](croppinq-git/PKGBUILD) | **your local clone**: the last commit on the checked-out branch | you want the newest commit; no tag needed |
+| [`croppinq/`](croppinq/PKGBUILD) | the `v$pkgver` tag tarball from GitHub, checksum-verified | you want a release; this is the one for the AUR |
 
 Installed files:
 
@@ -45,7 +45,7 @@ makepkg -si                  # builds (a few minutes: release LTO), runs tests, 
 - makepkg rewrites the `pkgver=` line in `croppinq-git/PKGBUILD` on every build (normal for `-git`
   packages). Don't commit that; `git checkout packaging/arch/croppinq-git/PKGBUILD` undoes it.
 
-## Install a release (croppinq), once the repo is public
+## Install a release (croppinq)
 
 ```bash
 mkdir croppinq-pkg && cd croppinq-pkg
@@ -61,9 +61,9 @@ Uninstall: `sudo pacman -R croppinq` (or `croppinq-git`).
 1. Bump the version in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`,
    `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`, commit, push.
 2. Tag and push, e.g. `git tag v0.3.0 && git push origin v0.3.0` (the Release workflow builds the Windows and
-   Linux installers into a draft GitHub Release).
-3. In `croppinq/PKGBUILD`: set `pkgver`, reset `pkgrel=1`, then `updpkgsums` to replace `SKIP`
-   with the tarball's sha256. Commit.
+   Linux installers and publishes the GitHub Release once everything passes).
+3. In `croppinq/PKGBUILD`: set `pkgver`, reset `pkgrel=1`, then `updpkgsums` to update
+   the tarball's sha256. Commit.
 
 ## Testing the release PKGBUILD before tagging
 
@@ -75,12 +75,12 @@ v=$(sed -n 's/^pkgver=//p' packaging/arch/croppinq/PKGBUILD)
 T=/tmp/croppinq-pkgtest; rm -rf $T; mkdir -p $T; cp packaging/arch/croppinq/PKGBUILD $T/
 git ls-files -co --exclude-standard -z \
   | tar --null -T - --transform "s,^,croppinq-$v/," -czf $T/croppinq-$v.tar.gz
-cd $T && makepkg -f
+cd $T && makepkg -f --skipchecksums   # the checksum is for the published tag
 ```
 
 ## AUR
 
-Not published yet. When the repo is public: `croppinq/` goes to `ssh://aur@aur.archlinux.org/croppinq.git`
-with real checksums (step 3 above) and a `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`). An AUR
+Not published yet. To publish it, push `croppinq/` to `ssh://aur@aur.archlinux.org/croppinq.git`
+with a `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`). An AUR
 `croppinq-git` would need its `source` switched from the local path to
 `git+https://github.com/jzyinq/croppinq.git`.
