@@ -1,8 +1,21 @@
-# croppInq
+# croppinq
 
 Fast, local photo cropping. Drop in JPEGs or PNGs, pick an aspect ratio, drag the frame, see exactly what the saved file will look like, save — or queue a batch and save them all at once. Nothing leaves your machine.
 
-Built with [Tauri 2](https://tauri.app/) (Rust) and Svelte 5.
+Built with [Tauri 2](https://tauri.app/) (Rust) and Svelte 5. Website: [cropp.inq.pm](https://cropp.inq.pm).
+
+## Install
+
+Download it from the [latest release](https://github.com/jzyinq/croppinq/releases/latest):
+
+| Platform | Files |
+|---|---|
+| Windows | `.msi` or `-setup.exe` |
+| Debian, Ubuntu | `.deb` |
+| Fedora, openSUSE | `.rpm` |
+| Other Linux | `.AppImage` |
+
+On Arch-based distros, build it from a clone: `cd packaging/arch/croppinq-git && makepkg -si` (see [`packaging/arch/`](packaging/arch/README.md)).
 
 ## Features
 
@@ -42,13 +55,17 @@ cd src-tauri && cargo test   # Rust: JPEG quality matching, PNG, output paths
 
 One Rust test needs a local Ultra HDR screenshot and is skipped by default; run it with `cargo test -- --ignored`.
 
-GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`). Pushing a `v*` tag builds the Windows installers (MSI, NSIS) and Linux packages (.deb, .rpm, AppImage) and publishes them in a GitHub Release once the tests and all builds pass (`.github/workflows/release.yml`).
+GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 
-## Linux
+See [LINUX.md](LINUX.md) for building on Linux and a manual test checklist.
 
-Arch-based distros: `cd packaging/arch/croppinq-git && makepkg -si` builds and installs from your clone (see [`packaging/arch/`](packaging/arch/README.md)). Other distros: .deb, .rpm and AppImage from the GitHub Releases page. See [LINUX.md](LINUX.md) for building from source and a manual test checklist.
+## Releasing
 
-## Known limitations (v0.1)
+1. Set the new version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, update the lockfiles (`npm install`, `cargo check`), and commit to `main`.
+2. Tag it and push the tag: `git tag v1.2.3 && git push origin v1.2.3`.
+3. The release workflow (`.github/workflows/release.yml`) runs the tests and builds the Windows and Linux packages, then publishes a [GitHub Release](https://github.com/jzyinq/croppinq/releases). If anything fails, the release stays a draft.
+
+## Known limitations
 
 - Ultra HDR JPEGs: the gain map is not carried over; output is SDR (the app shows a badge and a warning)
 - EXIF is dropped when the source had a rotation tag (rotation is baked into the pixels instead)
