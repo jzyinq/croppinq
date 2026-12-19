@@ -42,7 +42,7 @@ cd src-tauri && cargo test   # Rust: JPEG quality matching, PNG, output paths
 
 One Rust test needs a local Ultra HDR screenshot and is skipped by default; run it with `cargo test -- --ignored`.
 
-GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`). Pushing a `v*` tag builds the Windows installers (MSI, NSIS) and Linux packages (.deb, .rpm, AppImage) and attaches them to a draft GitHub Release (`.github/workflows/release.yml`).
+GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`). Pushing a `v*` tag builds the Windows installers (MSI, NSIS) and Linux packages (.deb, .rpm, AppImage) and publishes them in a GitHub Release once the tests and all builds pass (`.github/workflows/release.yml`).
 
 ## Linux
 

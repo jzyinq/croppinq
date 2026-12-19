@@ -1,9 +1,9 @@
 # Release builds: Windows (MSI + NSIS) and Linux (.deb, .rpm, AppImage).
 # - push of a tag like v0.2.0: checks the tag matches the app version, builds everything and
-#   attaches it to a *draft* GitHub Release (review it, then publish by hand).
+#   attaches it to a draft GitHub Release. The draft is published automatically once CI and
+#   every build are green; if anything fails it stays a draft.
 # - manual run (Actions → Release → Run workflow): same builds, uploaded as workflow artifacts
 #   only, no release. Use it to try packaging changes without tagging.
-# Tests are not repeated here; ci.yml already ran them on the tagged commit.
 name: Release
 
 on:
@@ -35,6 +35,11 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             [ "${GITHUB_REF_NAME#v}" = "$pkg" ] || { echo "::error::tag $GITHUB_REF_NAME does not match version $pkg"; exit 1; }
           fi
+
+  ci:
+    name: CI
+    needs: version
+    uses: ./.github/workflows/ci.yml
 
   build:
     name: Build ${{ matrix.name }}
@@ -103,3 +108,15 @@ jobs:
           name: croppInq-${{ matrix.name }}-${{ github.ref_name }}
           path: ${{ matrix.files }}
           if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: [ci, build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false

@@ -1,5 +1,5 @@
 # Tests on every push to main and every pull request. No installers here: those are built by
-# release.yml when a v* tag is pushed.
+# release.yml when a v* tag is pushed, which also runs these tests before publishing.
 # - Linux: svelte-check, Vitest, Rust tests.
 # - Windows: Rust tests only, so Windows-only code (clipboard-win) keeps compiling and passing.
 name: CI
@@ -9,6 +9,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
