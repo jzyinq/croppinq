@@ -59,12 +59,6 @@ GitHub Actions runs the tests on every push to `main` and on pull requests (`.gi
 
 See [LINUX.md](LINUX.md) for building on Linux and a manual test checklist.
 
-## Releasing
-
-1. Set the new version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, update the lockfiles (`npm install`, `cargo check`), and commit to `main`.
-2. Tag it and push the tag: `git tag v1.2.3 && git push origin v1.2.3`.
-3. The release workflow (`.github/workflows/release.yml`) runs the tests and builds the Windows and Linux packages, then publishes a [GitHub Release](https://github.com/jzyinq/croppinq/releases). If anything fails, the release stays a draft.
-
 ## Known limitations
 
 - Ultra HDR JPEGs: the gain map is not carried over; output is SDR (the app shows a badge and a warning)
