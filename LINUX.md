@@ -87,32 +87,39 @@ AppImage builds download `linuxdeploy` on first run, so they need network access
 Use a mix of files: a large JPEG (e.g. a 3440×1440 screenshot), a phone photo with EXIF rotation, a PNG,
 and a file whose path has spaces and non-ASCII characters (e.g. `~/Obrazy/zrzut ekranu ż.jpg`).
 
-- [ ] App window opens, fonts and dark/light theme look right
-- [ ] **Add** button opens the file dialog and loads images
+- [x] App window opens, fonts and dark/light theme look right
+- [x] **Add** button opens the file dialog and loads images
 - [x] Drag & drop from the file manager (Nautilus / Dolphin; tested in Dolphin) loads images, and the "Drop to add"
       overlay disappears after the drop or when the drag leaves the window
-- [ ] Main image and filmstrip thumbnails display (they go through the custom `preview://` protocol;
+- [x] Main image and filmstrip thumbnails display (they go through the custom `preview://` protocol;
       a blank image here means `src-tauri/src/protocol.rs` doesn't decode Linux paths correctly)
-- [ ] Path with spaces / non-ASCII characters displays and saves
-- [ ] EXIF-rotated photo shows the right way up, and the crop lands where the frame was
-- [ ] Crop frame: move, resize handles, arrow-key nudge, ratio presets, portrait flip
-- [ ] Save next to original → file appears as `name_16x9.jpg`, opens fine, never overwrites the source
-- [ ] Save into a chosen folder works
-- [ ] Saved JPEG keeps EXIF and looks like the source quality (compare file sizes)
-- [ ] **Show in folder** / **Open folder** in the toast opens the file manager
+- [x] Path with spaces / non-ASCII characters displays and saves
+- [x] EXIF-rotated photo shows the right way up, and the crop lands where the frame was
+- [x] Crop frame: move, resize handles, arrow-key nudge, ratio presets, portrait flip
+- [x] Save next to original → file appears as `name_16x9.jpg`, opens fine, never overwrites the source
+- [x] Save into a chosen folder works
+- [x] Saved JPEG keeps EXIF and looks like the source quality (compare file sizes)
+- [x] **Show in folder** / **Open folder** in the toast opens the file manager
 - [x] Ctrl+V with files copied in Dolphin / Nautilus adds them (tested in Dolphin)
 - [x] Ctrl+V with a screenshot on the clipboard (tested with Spectacle) adds it as
       `/tmp/croppinq/pasted-<UTC time>.png`
-- [ ] Keyboard shortcuts: Ctrl+O (add), Ctrl+V (paste), Enter / Ctrl+Enter (save / save all),
+- [x] Keyboard shortcuts: Ctrl+O (add), Ctrl+V (paste), Enter / Ctrl+Enter (save / save all),
       PageUp / PageDown (previous / next image)
-- [ ] HiDPI / fractional scaling: frame handles line up with the pointer
-- [ ] Wayland and X11 sessions both behave (if available: `GDK_BACKEND=x11 ./croppInq…` forces X11)
+- [x] HiDPI / fractional scaling: frame handles line up with the pointer
+- [x] Wayland session behaves (CachyOS, KDE Plasma, Dec 2026)
+- [ ] X11 session behaves (if available: `GDK_BACKEND=x11 ./croppInq…` forces X11)
 
 ## Tested so far
 
+- CachyOS (Arch), KDE Plasma, Wayland, Dec 30 2026: the full manual checklist above passes on Wayland —
+  add dialog, `preview://` thumbnails (including non-ASCII paths), EXIF rotation, crop frame, both save
+  modes, EXIF and quality of the saved file, "Show in folder", keyboard shortcuts and HiDPI are all good.
+  `npm run tauri build` also produces all three bundles for v0.3.0 (.deb 3.2 MiB, .rpm 3.2 MiB,
+  AppImage 110 MiB); the .deb carries the binary, `croppinq.desktop` and the hicolor icons.
+  Remaining for Linux support: an X11 session pass.
 - CachyOS (Arch), KDE Plasma, Wayland, Dec 2026: builds and all tests pass; app runs; paste (files and
   screenshots) and drag & drop work. The `xdotool`, `libappindicator-gtk3` and `appmenu-gtk-module`
-  packages weren't installed and weren't needed to build. The rest of the checklist isn't done yet.
+  packages weren't installed and weren't needed to build.
 
 ## Known gaps on Linux
 
