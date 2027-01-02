@@ -50,6 +50,13 @@ fn clipboard_image() -> Result<Option<String>, String> {
     clipboard::save_image()
 }
 
+/// Plain text on the clipboard, which may be image paths; `None` without any.
+/// Sync for the same reason as `clipboard_paths`.
+#[tauri::command]
+fn clipboard_text() -> Option<String> {
+    clipboard::text()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -63,7 +70,8 @@ pub fn run() {
             probe_images,
             save_crop,
             clipboard_paths,
-            clipboard_image
+            clipboard_image,
+            clipboard_text
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

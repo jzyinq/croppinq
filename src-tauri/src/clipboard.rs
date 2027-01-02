@@ -1,5 +1,6 @@
 //! Reading the system clipboard: lists of copied files (Explorer / file
-//! manager "Copy") and raw image pixels (screenshot tools). Pasted pixels are
+//! manager "Copy"), plain text (image paths) and raw image pixels (screenshot
+//! tools). Pasted pixels are
 //! written to a PNG in the temp folder so the rest of the app can treat them as
 //! an ordinary file on disk.
 //!
@@ -33,6 +34,28 @@ pub fn file_paths() -> Vec<String> {
     }
     #[allow(unreachable_code)]
     Vec::new()
+}
+
+/// Plain text on the clipboard. `None` when there is none or the platform isn't
+/// supported. The webview can't be relied on for this: WebKitGTK rejects
+/// `navigator.clipboard.readText()`.
+pub fn text() -> Option<String> {
+    #[cfg(windows)]
+    {
+        return clipboard_win::get_clipboard_string().ok();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::gdk;
+        if !gtk::is_initialized_main_thread() {
+            return None;
+        }
+        return gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD)
+            .wait_for_text()
+            .map(Into::into);
+    }
+    #[allow(unreachable_code)]
+    None
 }
 
 /// If the clipboard holds an image (not a file), save it as a PNG in the temp

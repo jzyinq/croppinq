@@ -3,7 +3,7 @@
   import { app } from '$lib/state.svelte';
   import { RATIOS } from '$lib/ratios';
   import { moveCrop } from '$lib/geometry';
-  import { clipboardImage, clipboardPaths, isTauri, onFileDrop, pickFiles } from '$lib/api';
+  import { clipboardImage, clipboardPaths, clipboardText, isTauri, onFileDrop, pickFiles } from '$lib/api';
   import { pathsFromText } from '$lib/paths';
   import Stage from '$lib/components/Stage.svelte';
   import Panel from '$lib/components/Panel.svelte';
@@ -49,21 +49,23 @@
       return;
     }
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await clipboardText();
       const p = pathsFromText(text);
       if (p.length) {
         await app.addPaths(p);
         return;
       }
     } catch {
-      /* clipboard API unavailable */
+      /* no text, or clipboard API unavailable */
     }
     app.toast('No image or image files on the clipboard', 'info');
   }
 
+  // Browser-only: in Tauri, Ctrl+V is handled by onKey → pasteFromClipboard
   function onPaste(e: ClipboardEvent) {
+    if (isTauri) return;
     const files = Array.from(e.clipboardData?.files ?? []);
-    if (!isTauri && files.length) {
+    if (files.length) {
       app.addFiles(files);
       return;
     }
@@ -98,7 +100,7 @@
       return;
     }
     if (mod && k.toLowerCase() === 'v') {
-      // the paste event may also fire; addPaths de-duplicates
+      // in the browser the paste event also fires; addPaths de-duplicates
       pasteFromClipboard();
       return;
     }
