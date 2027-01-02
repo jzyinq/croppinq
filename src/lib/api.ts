@@ -26,6 +26,15 @@ export async function clipboardImage(): Promise<string | null> {
   return await invoke<string | null>('clipboard_image');
 }
 
+/** Plain text on the clipboard. Read in Rust, because WebKitGTK rejects `readText()`; the web API is the fallback. */
+export async function clipboardText(): Promise<string> {
+  if (isTauri) {
+    const text = await invoke<string | null>('clipboard_text');
+    if (text) return text;
+  }
+  return await navigator.clipboard.readText();
+}
+
 export function previewUrl(path: string): string {
   return convertFileSrc(path, 'preview');
 }
