@@ -3,7 +3,7 @@
 # See packaging/arch/README.md; croppinq-git/ builds from a local clone instead.
 
 pkgname=croppinq
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc='Fast, local photo cropper that keeps the source JPEG quality'
 arch=('x86_64' 'aarch64')
@@ -25,7 +25,7 @@ makedepends=('cargo' 'nodejs' 'npm')
 # makepkg's LTO flags clash with Cargo's own LTO; release profile already strips.
 options=('!lto' '!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('2190bd8c144191cf8351859d21fd8a7cc5e65244ff7a792343403225ea594609')
+sha256sums=('c7b07c09e9cf4b0a3b8fce139eeee9344109fa0ed8876774dbec3b130ec98f29')
 
 prepare() {
   cd "$pkgname-$pkgver"
